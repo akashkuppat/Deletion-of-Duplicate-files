@@ -1,0 +1,50 @@
+
+import os
+import hashlib
+
+def calculate_hash(file_path):
+    hash_object = hashlib.md5()
+
+    with open(file_path, 'rb') as file:
+        data = file.read()
+        hash_object.update(data)
+
+    return hash_object.hexdigest()
+
+
+def delete_duplicate_files(folder_path):
+    file_hashes = {}
+    duplicate_count = 0
+
+    for root, dirs, files in os.walk(folder_path):
+        for filename in files:
+            file_path = os.path.join(root, filename)
+
+            try:
+                file_hash = calculate_hash(file_path)
+
+                if file_hash in file_hashes:
+                    print("Duplicate file found:", file_path)
+                    choice = input("Delete this file? (yes/no): ")
+
+                    if choice.lower() == "yes":
+                        os.remove(file_path)
+                        duplicate_count += 1
+                        print("File deleted successfully!")
+
+                else:
+                    file_hashes[file_hash] = file_path
+
+            except Exception as e:
+                print("Error:", e)
+
+    print("\nTotal duplicate files deleted:", duplicate_count)
+
+
+# Main program
+folder = input("Enter folder path: ")
+
+if os.path.isdir(folder):
+    delete_duplicate_files(folder)
+else:
+    print("Invalid folder path!")
